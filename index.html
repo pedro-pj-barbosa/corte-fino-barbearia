@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Corte Fino Barbearia — Agende online</title>
+<meta name="description" content="Barbearia modelo com agendamento online: serviços, barbeiros, escolha de dia e hora e confirmação na hora. Demonstração de portfólio.">
+<style>
+  /* ============ Identidade visual: verde-escuro / creme ============ */
+  :root{
+    --verde-escuro:#0d2f23;
+    --verde:#14532d;
+    --verde-medio:#1d6a44;
+    --verde-claro:#7fb69a;
+    --creme:#faf6ec;
+    --creme-escuro:#f1e9d7;
+    --texto:#1c2a23;
+    --texto-suave:#5d6f66;
+    --borda:#ddd3ba;
+    --dourado:#c9a24b;
+    --sombra:0 10px 30px rgba(13,47,35,.18);
+    --raio:18px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    background:var(--creme);
+    color:var(--texto);
+  }
+  button{font-family:inherit;cursor:pointer}
+  input,select{font-family:inherit}
+
+  /* ============ Capa da barbearia ============ */
+  .capa{
+    background:
+      radial-gradient(circle at 85% 15%, rgba(201,162,75,.28), transparent 42%),
+      radial-gradient(circle at 10% 90%, rgba(127,182,154,.25), transparent 45%),
+      linear-gradient(135deg, var(--verde-escuro), var(--verde) 55%, var(--verde-medio));
+    color:#fff;
+    padding:28px 18px 34px;
+    position:relative;
+    overflow:hidden;
+  }
+  .capa::after{
+    content:"";
+    position:absolute;inset:auto -40px -70px auto;
+    width:220px;height:220px;border-radius:50%;
+    background:radial-gradient(circle, rgba(255,255,255,.14), transparent 65%);
+  }
+  .capa-conteudo{max-width:1060px;margin:0 auto;position:relative;z-index:1}
+  .selo-modelo{
+    display:inline-block;
+    background:rgba(255,255,255,.14);
+    border:1px solid rgba(255,255,255,.45);
+    color:#fff;font-size:.72rem;font-weight:600;letter-spacing:.4px;
+    padding:5px 12px;border-radius:999px;text-transform:uppercase;
+  }
+  .loja-topo{display:flex;align-items:center;gap:16px;margin-top:18px;flex-wrap:wrap}
+  .logo{
+    width:74px;height:74px;border-radius:22px;flex:0 0 auto;
+    background:linear-gradient(145deg, var(--dourado), #a37f2c);
+    display:flex;align-items:center;justify-content:center;
+    font-size:1.65rem;font-weight:800;color:var(--verde-escuro);
+    box-shadow:var(--sombra);
+  }
+  .loja-nome{font-size:2rem;line-height:1.05;font-weight:800}
+  .loja-sub{opacity:.9;font-size:.95rem;margin-top:4px}
+  .loja-info{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  .info-chip{
+    background:rgba(255,255,255,.13);
+    border:1px solid rgba(255,255,255,.28);
+    padding:8px 14px;border-radius:999px;font-size:.86rem;font-weight:600;
+  }
+  .info-chip strong{color:var(--dourado)}
+  .aberto{color:#8df0b6}
+  .fechado{color:#ffb3a7}
+
+  /* ============ Navegação por seções ============ */
+  .categorias{
+    position:sticky;top:0;z-index:20;
+    background:rgba(250,246,236,.96);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--borda);
+  }
+  .categorias-inner{
+    max-width:1060px;margin:0 auto;padding:12px 18px;
+    display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;
+  }
+  .categorias-inner::-webkit-scrollbar{display:none}
+  .cat-btn{
+    white-space:nowrap;border:1px solid var(--borda);background:#fff;color:var(--verde);
+    padding:9px 18px;border-radius:999px;font-weight:700;font-size:.9rem;
+    transition:.2s;text-decoration:none;
+  }
+  .cat-btn:hover,.cat-btn.ativo{background:var(--verde);color:#fff;border-color:var(--verde)}
+
+  /* ============ Seções e cards ============ */
+  main{max-width:1060px;margin:0 auto;padding:8px 18px 0}
+  .secao{padding:26px 0 6px}
+  .secao h2{font-size:1.45rem;color:var(--verde-escuro)}
+  .secao .secao-sub{color:var(--texto-suave);font-size:.92rem;margin:4px 0 18px}
+  .grade{
+    display:grid;gap:16px;
+    grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+  }
+  .card{
+    background:#fff;border:1px solid var(--borda);border-radius:var(--raio);
+    padding:14px;display:flex;gap:14px;align-items:stretch;
+    box-shadow:0 3px 10px rgba(13,47,35,.05);
+    transition:.2s;position:relative;
+  }
+  .card:hover{transform:translateY(-2px);box-shadow:var(--sombra)}
+  .card.destaque{border:2px solid var(--dourado)}
+  .selo-destaque{
+    position:absolute;top:-10px;right:14px;
+    background:var(--dourado);color:var(--verde-escuro);
+    font-size:.68rem;font-weight:800;letter-spacing:.4px;text-transform:uppercase;
+    padding:4px 10px;border-radius:999px;
+  }
+  /* Bloco visual no lugar da foto: gradiente + iniciais */
+  .card-foto{
+    width:92px;min-height:92px;border-radius:14px;flex:0 0 auto;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:1.25rem;color:#fff;letter-spacing:.5px;
+    text-shadow:0 1px 3px rgba(0,0,0,.25);
+  }
+  .foto-verde{background:linear-gradient(140deg,var(--verde-medio),var(--verde-escuro))}
+  .foto-dourado{background:linear-gradient(140deg,#d9b45f,#a37f2c)}
+  .foto-claro{background:linear-gradient(140deg,var(--verde-claro),var(--verde-medio))}
+  .card-corpo{flex:1;display:flex;flex-direction:column}
+  .card-nome{font-weight:700;font-size:1rem;line-height:1.25}
+  .card-desc{color:var(--texto-suave);font-size:.85rem;line-height:1.4;margin:5px 0 10px;flex:1}
+  .card-rodape{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .preco{font-weight:800;color:var(--verde);font-size:1.02rem}
+  .preco .duracao{font-size:.72rem;color:var(--texto-suave);font-weight:600;display:block}
+  .btn-add{
+    border:none;border-radius:999px;padding:9px 16px;
+    background:var(--verde);color:#fff;font-weight:700;font-size:.86rem;transition:.2s;
+  }
+  .btn-add:hover{background:var(--verde-medio)}
+  .especialidade{
+    display:inline-block;background:var(--creme-escuro);color:var(--verde);
+    font-size:.74rem;font-weight:700;padding:4px 10px;border-radius:999px;margin-top:2px;
+  }
+
+  /* ============ Informações (endereço e horários) ============ */
+  .info-grade{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+  .info-card{
+    background:#fff;border:1px solid var(--borda);border-radius:var(--raio);
+    padding:18px;box-shadow:0 3px 10px rgba(13,47,35,.05);
+  }
+  .info-card h3{color:var(--verde-escuro);font-size:1.02rem;margin-bottom:10px}
+  .info-card p,.info-card li{font-size:.9rem;color:var(--texto-suave);line-height:1.55}
+  .info-card ul{list-style:none}
+  .info-card li{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed var(--borda)}
+  .info-card li:last-child{border-bottom:none}
+  .info-card li strong{color:var(--texto)}
+
+  /* ============ Agendamento em passos ============ */
+  .agendador{
+    background:#fff;border:2px solid var(--verde-claro);border-radius:var(--raio);
+    padding:20px;margin-bottom:18px;box-shadow:var(--sombra);
+  }
+  .agendador h3{color:var(--verde-escuro);font-size:1.15rem}
+  .passos-indicador{display:flex;gap:6px;margin:16px 0 4px;flex-wrap:wrap}
+  .passo-bolha{
+    display:flex;align-items:center;gap:7px;font-size:.8rem;font-weight:700;
+    color:var(--texto-suave);padding:6px 12px;border-radius:999px;background:var(--creme);
+    border:1px solid var(--borda);
+  }
+  .passo-bolha .num{
+    width:22px;height:22px;border-radius:50%;background:#fff;border:1px solid var(--borda);
+    display:flex;align-items:center;justify-content:center;font-size:.74rem;
+  }
+  .passo-bolha.atual{background:var(--verde);color:#fff;border-color:var(--verde)}
+  .passo-bolha.atual .num{background:rgba(255,255,255,.2);border-color:transparent;color:#fff}
+  .passo-bolha.feito{color:var(--verde);border-color:var(--verde-claro)}
+  .passo-bolha.feito .num{background:var(--verde);color:#fff;border-color:var(--verde)}
+  .passo{display:none;margin-top:14px}
+  .passo.visivel{display:block}
+  .passo-titulo{font-weight:700;font-size:.98rem;margin-bottom:10px}
+  .passo-titulo span{color:var(--texto-suave);font-weight:500;font-size:.84rem}
+  .opcoes{display:flex;flex-wrap:wrap;gap:8px}
+  .opcao{
+    border:1px solid var(--borda);background:var(--creme);border-radius:999px;
+    padding:9px 15px;font-size:.88rem;font-weight:600;color:var(--texto);
+    transition:.15s;user-select:none;text-align:left;
+  }
+  .opcao:hover{border-color:var(--verde-claro)}
+  .opcao.sel{background:var(--verde);color:#fff;border-color:var(--verde)}
+  .opcao:disabled{opacity:.38;cursor:not-allowed;text-decoration:line-through}
+  .opcao .op-detalhe{font-size:.76rem;opacity:.85;font-weight:700}
+  .grade-horarios{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+  .grade-horarios .opcao{text-align:center;border-radius:12px;padding:10px 6px}
+  .campo{margin-bottom:12px;max-width:440px}
+  .campo label{display:block;font-size:.84rem;font-weight:700;margin-bottom:5px}
+  .campo input{
+    width:100%;padding:12px 14px;border:1px solid var(--borda);border-radius:12px;
+    background:#fff;font-size:.95rem;color:var(--texto);
+  }
+  .campo input:focus{outline:2px solid var(--verde-claro);border-color:transparent}
+  .agendador-rodape{
+    margin-top:20px;padding-top:16px;border-top:1px dashed var(--borda);
+    display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  }
+  .resumo-escolha{font-size:.88rem;color:var(--texto-suave);line-height:1.5;flex:1;min-width:200px}
+  .resumo-escolha strong{color:var(--texto)}
+  .btn-voltar{
+    border:1px solid var(--borda);background:#fff;color:var(--verde);
+    border-radius:999px;padding:11px 20px;font-weight:700;font-size:.9rem;
+  }
+  .btn-avancar{
+    border:none;border-radius:999px;padding:12px 24px;
+    background:var(--verde);color:#fff;font-weight:800;font-size:.92rem;transition:.2s;
+  }
+  .btn-avancar:hover{background:var(--verde-medio)}
+  .btn-avancar:disabled{opacity:.45;cursor:not-allowed}
+  .btn-confirmar{
+    width:100%;border:none;border-radius:14px;padding:15px;margin-top:8px;
+    background:var(--verde-medio);color:#fff;font-size:1.02rem;font-weight:800;transition:.2s;
+    max-width:440px;
+  }
+  .btn-confirmar:hover{background:var(--verde)}
+  .erro{
+    display:none;background:#fdecea;color:#a93226;border:1px solid #f5b7b1;
+    padding:10px 14px;border-radius:12px;font-size:.86rem;margin-bottom:12px;max-width:440px;
+  }
+  .erro.visivel{display:block}
+  .aviso-dia{font-size:.86rem;color:var(--texto-suave);margin-top:8px}
+
+  /* ============ Painéis (confirmação e área do dono) ============ */
+  .fundo{
+    position:fixed;inset:0;background:rgba(9,30,21,.55);z-index:40;
+    display:none;align-items:flex-end;justify-content:center;
+  }
+  .fundo.aberto{display:flex}
+  .painel{
+    background:var(--creme);width:100%;max-width:640px;max-height:92vh;overflow-y:auto;
+    border-radius:24px 24px 0 0;padding:22px 20px 28px;
+    animation:subir .25s ease;
+  }
+  @keyframes subir{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}
+  @media(min-width:700px){.fundo{align-items:center}.painel{border-radius:24px}}
+  .painel-topo{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+  .painel-topo h3{font-size:1.25rem;color:var(--verde-escuro)}
+  .btn-fechar{border:none;background:#fff;border:1px solid var(--borda);width:36px;height:36px;border-radius:50%;font-size:1rem;color:var(--verde)}
+  .vazio{color:var(--texto-suave);text-align:center;padding:26px 0}
+
+  /* ============ Confirmação ============ */
+  .confirmacao{text-align:center}
+  .conf-icone{
+    width:76px;height:76px;margin:6px auto 14px;border-radius:50%;
+    background:linear-gradient(145deg,var(--verde-medio),var(--verde-escuro));
+    color:#fff;font-size:2rem;font-weight:800;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .conf-numero{font-size:1.5rem;font-weight:800;color:var(--verde)}
+  .conf-resumo{
+    text-align:left;background:#fff;border:1px solid var(--borda);border-radius:14px;
+    padding:14px 16px;margin-top:16px;font-size:.9rem;line-height:1.55;
+  }
+  .conf-resumo .linha{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
+  .conf-resumo .total{font-weight:800;border-top:1px dashed var(--borda);margin-top:8px;padding-top:8px}
+  .btn-novo{
+    width:100%;border:none;border-radius:14px;padding:14px;margin-top:16px;
+    background:var(--verde);color:#fff;font-weight:800;font-size:.98rem;
+  }
+
+  /* ============ Lista de agendamentos (área do dono) ============ */
+  .ag-linha{
+    background:#fff;border:1px solid var(--borda);border-radius:14px;
+    padding:12px 14px;margin-top:10px;
+  }
+  .ag-linha .l1{display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:.94rem}
+  .ag-linha .detalhe{color:var(--texto-suave);font-size:.82rem;margin-top:3px;line-height:1.5}
+  .ag-linha .l2{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+  .ag-status{font-size:.76rem;font-weight:800;padding:4px 10px;border-radius:999px;background:#e3f2e8;color:var(--verde)}
+  .ag-status.passado{background:var(--creme-escuro);color:var(--texto-suave)}
+  .btn-cancelar{border:none;background:none;color:#c0392b;font-weight:700;font-size:.84rem}
+
+  /* Aviso rápido (toast) */
+  .toast{
+    position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);
+    background:var(--verde-escuro);color:#fff;padding:11px 20px;border-radius:999px;
+    font-size:.88rem;font-weight:600;opacity:0;pointer-events:none;transition:.3s;z-index:50;
+    box-shadow:var(--sombra);max-width:92vw;text-align:center;
+  }
+  .toast.visivel{opacity:1;transform:translateX(-50%)}
+
+  footer{
+    max-width:1060px;margin:34px auto 0;padding:20px 18px 26px;
+    color:var(--texto-suave);font-size:.82rem;text-align:center;
+    border-top:1px solid var(--borda);line-height:1.6;
+  }
+  footer button{
+    border:none;background:none;color:var(--verde);font-weight:700;font-size:.82rem;
+    text-decoration:underline;padding:0;
+  }
+  @media(max-width:520px){
+    .loja-nome{font-size:1.6rem}
+    .grade,.info-grade{grid-template-columns:1fr}
+    .card-foto{width:78px;min-height:78px}
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= CAPA DA BARBEARIA ================= -->
+<header class="capa">
+  <div class="capa-conteudo">
+    <span class="selo-modelo">Barbearia modelo — demonstração</span>
+    <div class="loja-topo">
+      <div class="logo" aria-hidden="true">CF</div>
+      <div>
+        <h1 class="loja-nome">Corte Fino Barbearia</h1>
+        <p class="loja-sub">Corte, barba e estilo com hora marcada — sem fila, sem espera.</p>
+      </div>
+    </div>
+    <div class="loja-info">
+      <span class="info-chip"><strong>★ 4,9</strong> · 480 avaliações</span>
+      <span class="info-chip">Seg a sáb · <strong>9h às 19h</strong></span>
+      <span class="info-chip">Rua das Palmeiras, 123 — Centro</span>
+      <span class="info-chip" id="chipAberto">● Conferindo horário…</span>
+    </div>
+  </div>
+</header>
+
+<!-- ================= NAVEGAÇÃO POR SEÇÕES ================= -->
+<nav class="categorias" aria-label="Seções do site">
+  <div class="categorias-inner" id="navSecoes"></div>
+</nav>
+
+<main id="conteudo"><!-- As seções são montadas pelo JavaScript --></main>
+
+<footer>
+  Corte Fino Barbearia — barbearia fictícia criada como modelo de site com agendamento online para portfólio.<br>
+  Nenhum agendamento feito aqui é real.<br>
+  <button type="button" id="btnMeusAgendamentos">Meus agendamentos</button>
+</footer>
+
+<!-- ================= PAINEL DE CONFIRMAÇÃO ================= -->
+<div class="fundo" id="fundoConfirmacao" role="dialog" aria-modal="true" aria-label="Agendamento confirmado">
+  <div class="painel confirmacao">
+    <div class="conf-icone" aria-hidden="true">✓</div>
+    <h3>Horário marcado!</h3>
+    <p class="conf-numero" id="confNumero">Agendamento nº 501</p>
+    <p id="confMensagem" style="color:var(--texto-suave);font-size:.92rem"></p>
+    <div class="conf-resumo" id="confResumo"></div>
+    <button class="btn-novo" id="btnNovoAgendamento" type="button">Marcar outro horário</button>
+  </div>
+</div>
+
+<!-- ================= PAINEL DA ÁREA DO DONO ================= -->
+<div class="fundo" id="fundoAgendamentos" role="dialog" aria-modal="true" aria-label="Agendamentos salvos">
+  <div class="painel">
+    <div class="painel-topo">
+      <h3>Agendamentos</h3>
+      <button class="btn-fechar" id="btnFecharAgendamentos" type="button" aria-label="Fechar">✕</button>
+    </div>
+    <p style="color:var(--texto-suave);font-size:.88rem">Todos os horários marcados neste site, em ordem de dia e hora.</p>
+    <div id="listaAgendamentos"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   Corte Fino Barbearia — site-modelo de agendamento em arquivo único.
+   Vitrine pública (serviços, barbeiros, endereço e horários) e
+   agendamento em passos 100% no navegador. O número do agendamento é
+   sequencial (a partir de 501) e os agendamentos ficam salvos no
+   localStorage, para bloquear horários ocupados e listar depois.
+   ===================================================================== */
+
+"use strict";
+
+/* ---------- Constantes da barbearia ---------- */
+const HORA_ABERTURA = 9;          // 9h
+const HORA_FECHAMENTO = 19;       // 19h (último serviço termina aqui)
+const INTERVALO_MIN = 30;         // horários de 30 em 30 minutos
+const NUMERO_INICIAL = 501;
+const CHAVE_PROXIMO = "corteFinoProximoAgendamento";
+const CHAVE_AGENDAMENTOS = "corteFinoAgendamentos";
+
+/* ---------- Formatação de moeda (R$ com vírgula decimal) ---------- */
+const formatar = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+const rs = (valor) => formatar.format(valor);
+
+/* ---------- Serviços (preço e duração visíveis na vitrine) ---------- */
+const SERVICOS = [
+  { id: "corte",        nome: "Corte",            preco: 45.00, duracao: 40, foto: "foto-verde",   ini: "CO", desc: "Degradê, social ou na tesoura, finalizado com pomada e estilo do seu jeito." },
+  { id: "barba",        nome: "Barba",            preco: 35.00, duracao: 30, foto: "foto-claro",   ini: "BA", desc: "Barboterapia com toalha quente, navalha e óleo finalizador." },
+  { id: "corte-barba",  nome: "Corte + Barba",    preco: 70.00, duracao: 60, foto: "foto-dourado", ini: "CB", desc: "O combo completo da casa: corte caprichado + barba desenhada, com desconto no pacote.", destaque: true },
+  { id: "coloracao",    nome: "Coloração",        preco: 80.00, duracao: 60, foto: "foto-verde",   ini: "CL", desc: "Pintar o cabelo ou platinado, com produto profissional e teste de mecha." },
+  { id: "sobrancelha",  nome: "Sobrancelha",      preco: 20.00, duracao: 15, foto: "foto-claro",   ini: "SO", desc: "Desenho e alinhamento da sobrancelha na navalha, rápido e preciso." }
+];
+
+/* ---------- Barbeiros ("qualquer" = sem preferência) ---------- */
+const BARBEIROS = [
+  { id: "rafa",     nome: "Rafael “Rafa”", ini: "RA", foto: "foto-verde",   especialidade: "Degradê",          desc: "Especialista em degradê navalhado, freestyle e desenhos." },
+  { id: "diego",    nome: "Diego",         ini: "DI", foto: "foto-dourado", especialidade: "Barba e barboterapia", desc: "Barba desenhada, ritual com toalha quente e acabamento na navalha." },
+  { id: "lucas",    nome: "Lucas",         ini: "LU", foto: "foto-claro",   especialidade: "Coloração e platinado", desc: "Coloração, platinado e cortes modernos com tesoura." },
+  { id: "qualquer", nome: "Sem preferência", ini: "SP", foto: "foto-verde",  especialidade: "Primeiro horário livre", desc: "A gente encaixa você com o primeiro barbeiro disponível no horário." }
+];
+
+/* ---------- Seções do site ---------- */
+const SECOES = [
+  { id: "servicos",    nome: "Serviços",    sub: "Preço e duração na vitrine, sem surpresa na hora de pagar." },
+  { id: "barbeiros",   nome: "Barbeiros",   sub: "Escolha quem vai te atender — ou deixe com a gente." },
+  { id: "agendar",     nome: "Agendar",     sub: "Quatro passos rápidos e a confirmação sai na hora." },
+  { id: "informacoes", nome: "Informações", sub: "Endereço, horários e contato da barbearia." }
+];
+
+/* ---------- Estado do agendamento em andamento ---------- */
+const agendamento = { servico: null, barbeiro: null, data: "", hora: "", passo: 1 };
+
+/* ---------- Atalhos para elementos da página ---------- */
+const $ = (id) => document.getElementById(id);
+const elConteudo = $("conteudo");
+const elNav = $("navSecoes");
+
+/* =====================================================================
+   Datas e horários (sempre no fuso local do aparelho)
+   ===================================================================== */
+function dataISO(date) {
+  const a = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${a}-${m}-${d}`;
+}
+function dataDeISO(iso) {
+  const [a, m, d] = iso.split("-").map(Number);
+  return new Date(a, m - 1, d);
+}
+function dataLegivel(iso) {
+  return dataDeISO(iso).toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long" });
+}
+function minutosDeHora(hhmm) {
+  const [h, m] = hhmm.split(":").map(Number);
+  return h * 60 + m;
+}
+function horaDeMinutos(min) {
+  return `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
+}
+function ehDomingo(iso) { return dataDeISO(iso).getDay() === 0; }
+function ehHoje(iso) { return iso === dataISO(new Date()); }
+
+/* =====================================================================
+   Agendamentos salvos (localStorage)
+   ===================================================================== */
+function lerAgendamentos() {
+  try { return JSON.parse(localStorage.getItem(CHAVE_AGENDAMENTOS) || "[]"); }
+  catch { return []; }
+}
+function salvarAgendamentos(lista) {
+  localStorage.setItem(CHAVE_AGENDAMENTOS, JSON.stringify(lista));
+}
+function proximoNumero() {
+  const salvo = parseInt(localStorage.getItem(CHAVE_PROXIMO), 10);
+  return Number.isInteger(salvo) && salvo >= NUMERO_INICIAL ? salvo : NUMERO_INICIAL;
+}
+
+/* Um agendamento ocupa o intervalo [hora, hora + duração do serviço). */
+function intervaloDe(ag) {
+  const servico = SERVICOS.find((s) => s.id === ag.servico);
+  const inicio = minutosDeHora(ag.hora);
+  return { inicio, fim: inicio + (servico ? servico.duracao : 30) };
+}
+function sobrepoe(aInicio, aFim, bInicio, bFim) {
+  return aInicio < bFim && bInicio < aFim;
+}
+
+/* O horário está livre para o barbeiro escolhido?
+   - Barbeiro específico: livre se ele não tem agendamento sobreposto e
+     ainda resta vaga na casa naquele intervalo.
+   - "Sem preferência": livre enquanto houver pelo menos um barbeiro
+     sem agendamento sobreposto (agendamentos "sem preferência" ocupam
+     uma vaga genérica da casa). */
+function horarioLivre(iso, hora, servico, barbeiroId) {
+  const inicio = minutosDeHora(hora);
+  const fim = inicio + servico.duracao;
+  const doDia = lerAgendamentos().filter((ag) => ag.data === iso);
+  const ocupadosEspecificos = new Set();
+  let vagasGenericasUsadas = 0;
+  doDia.forEach((ag) => {
+    const iv = intervaloDe(ag);
+    if (!sobrepoe(inicio, fim, iv.inicio, iv.fim)) return;
+    if (ag.barbeiro === "qualquer") vagasGenericasUsadas += 1;
+    else ocupadosEspecificos.add(ag.barbeiro);
+  });
+  const totalBarbeiros = BARBEIROS.filter((b) => b.id !== "qualquer").length;
+  const vagasUsadas = ocupadosEspecificos.size + vagasGenericasUsadas;
+  if (barbeiroId === "qualquer") return vagasUsadas < totalBarbeiros;
+  if (ocupadosEspecificos.has(barbeiroId)) return false;
+  return vagasUsadas < totalBarbeiros;
+}
+
+/* Gera os horários do dia para o serviço escolhido (grade de 30 min,
+   último início permite terminar até as 19h; sem passado e sem domingo). */
+function horariosDoDia(iso, servico) {
+  if (!iso || ehDomingo(iso)) return [];
+  const ultimoInicio = HORA_FECHAMENTO * 60 - servico.duracao;
+  const agora = new Date();
+  const lista = [];
+  for (let min = HORA_ABERTURA * 60; min <= ultimoInicio; min += INTERVALO_MIN) {
+    const hora = horaDeMinutos(min);
+    let livre = true;
+    if (ehHoje(iso)) {
+      const inicioHoje = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate(), Math.floor(min / 60), min % 60);
+      if (inicioHoje <= agora) livre = false; // horário no passado
+    }
+    if (livre && agendamento.barbeiro) {
+      livre = horarioLivre(iso, hora, servico, agendamento.barbeiro);
+    }
+    lista.push({ hora, livre });
+  }
+  return lista;
+}
+
+/* =====================================================================
+   Montagem da página (navegação + seções)
+   ===================================================================== */
+function montarPagina() {
+  elNav.innerHTML = SECOES.map((s) =>
+    `<button class="cat-btn" type="button" data-alvo="secao-${s.id}">${s.nome}</button>`
+  ).join("");
+  elNav.querySelectorAll(".cat-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.getElementById(btn.dataset.alvo).scrollIntoView({ behavior: "smooth" });
+    });
+  });
+
+  elConteudo.innerHTML = SECOES.map((s) => `
+    <section class="secao" id="secao-${s.id}">
+      <h2>${s.nome}</h2>
+      <p class="secao-sub">${s.sub}</p>
+      ${conteudoSecao(s.id)}
+    </section>
+  `).join("");
+
+  // Botões "Agendar" dos cards de serviço: já entram no passo 1 com o serviço escolhido
+  elConteudo.querySelectorAll("[data-agendar]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      escolherServico(btn.dataset.agendar);
+      document.getElementById("secao-agendar").scrollIntoView({ behavior: "smooth" });
+    });
+  });
+
+  ligarAgendador();
+  atualizarAgendador();
+  atualizarChipAberto();
+}
+
+function conteudoSecao(id) {
+  if (id === "servicos") {
+    return `<div class="grade">${SERVICOS.map(cardServicoHTML).join("")}</div>`;
+  }
+  if (id === "barbeiros") {
+    return `<div class="grade">${BARBEIROS.filter((b) => b.id !== "qualquer").map(cardBarbeiroHTML).join("")}</div>`;
+  }
+  if (id === "agendar") return montarPainelAgendador();
+  if (id === "informacoes") return infoHTML();
+  return "";
+}
+
+/* Card de um serviço da vitrine */
+function cardServicoHTML(servico) {
+  return `
+    <article class="card${servico.destaque ? " destaque" : ""}">
+      ${servico.destaque ? `<span class="selo-destaque">Mais pedido</span>` : ""}
+      <div class="card-foto ${servico.foto}" aria-hidden="true">${servico.ini}</div>
+      <div class="card-corpo">
+        <h3 class="card-nome">${servico.nome}</h3>
+        <p class="card-desc">${servico.desc}</p>
+        <div class="card-rodape">
+          <span class="preco"><span class="duracao">${servico.duracao} min</span>${rs(servico.preco)}</span>
+          <button class="btn-add" type="button" data-agendar="${servico.id}">Agendar</button>
+        </div>
+      </div>
+    </article>`;
+}
+
+/* Card de um barbeiro da vitrine */
+function cardBarbeiroHTML(barbeiro) {
+  return `
+    <article class="card">
+      <div class="card-foto ${barbeiro.foto}" aria-hidden="true">${barbeiro.ini}</div>
+      <div class="card-corpo">
+        <h3 class="card-nome">${barbeiro.nome}</h3>
+        <span class="especialidade">${barbeiro.especialidade}</span>
+        <p class="card-desc">${barbeiro.desc}</p>
+      </div>
+    </article>`;
+}
+
+/* Endereço fictício e horários de funcionamento */
+function infoHTML() {
+  return `
+  <div class="info-grade">
+    <div class="info-card">
+      <h3>Onde estamos</h3>
+      <p><strong style="color:var(--texto)">Rua das Palmeiras, 123 — Centro</strong><br>
+      Quissamã/RJ · CEP 28735-000<br>
+      Telefone/WhatsApp: (22) 99999-1234<br>
+      Tem estacionamento na porta e Wi-Fi para clientes.</p>
+    </div>
+    <div class="info-card">
+      <h3>Horários de funcionamento</h3>
+      <ul>
+        <li><span>Segunda a sexta</span><strong>9h às 19h</strong></li>
+        <li><span>Sábado</span><strong>9h às 19h</strong></li>
+        <li><span>Domingo</span><strong>Fechado</strong></li>
+      </ul>
+      <p style="margin-top:10px">Agende pelo site e chegue no seu horário — sem fila.</p>
+    </div>
+  </div>`;
+}
+
+/* =====================================================================
+   Agendador em passos: serviço → barbeiro → dia/hora → seus dados
+   ===================================================================== */
+function montarPainelAgendador() {
+  const hoje = dataISO(new Date());
+  const limite = dataISO(new Date(Date.now() + 30 * 24 * 60 * 60 * 1000));
+  return `
+  <div class="agendador" id="agendador">
+    <h3>Agende seu horário</h3>
+    <div class="passos-indicador" id="passosIndicador">
+      <span class="passo-bolha" data-bolha="1"><span class="num">1</span> Serviço</span>
+      <span class="passo-bolha" data-bolha="2"><span class="num">2</span> Barbeiro</span>
+      <span class="passo-bolha" data-bolha="3"><span class="num">3</span> Dia e hora</span>
+      <span class="passo-bolha" data-bolha="4"><span class="num">4</span> Seus dados</span>
+    </div>
+
+    <div class="passo" id="passo-1">
+      <p class="passo-titulo">Qual serviço você quer? <span>— preço e duração ao lado</span></p>
+      <div class="opcoes" id="opServicos"></div>
+    </div>
+
+    <div class="passo" id="passo-2">
+      <p class="passo-titulo">Com quem? <span>— ou sem preferência, a gente encaixa</span></p>
+      <div class="opcoes" id="opBarbeiros"></div>
+    </div>
+
+    <div class="passo" id="passo-3">
+      <p class="passo-titulo">Escolha o dia e o horário <span>— seg a sáb, das 9h às 19h</span></p>
+      <div class="campo">
+        <label for="campoData">Dia</label>
+        <input id="campoData" type="date" min="${hoje}" max="${limite}">
+      </div>
+      <p class="aviso-dia" id="avisoDia"></p>
+      <div class="grade-horarios" id="gradeHorarios" style="margin-top:12px"></div>
+    </div>
+
+    <div class="passo" id="passo-4">
+      <p class="passo-titulo">Pra finalizar, seus dados <span>— só nome e telefone</span></p>
+      <div class="erro" id="msgErro"></div>
+      <div class="campo">
+        <label for="campoNome">Seu nome</label>
+        <input id="campoNome" type="text" placeholder="Ex.: Carlos Silva" autocomplete="name">
+      </div>
+      <div class="campo">
+        <label for="campoTelefone">Telefone (com DDD)</label>
+        <input id="campoTelefone" type="tel" placeholder="Ex.: (22) 99999-9999" autocomplete="tel">
+      </div>
+      <button class="btn-confirmar" type="button" id="btnConfirmar">Confirmar agendamento</button>
+    </div>
+
+    <div class="agendador-rodape">
+      <p class="resumo-escolha" id="resumoEscolha">Escolha um serviço para começar.</p>
+      <span style="display:flex;gap:8px">
+        <button class="btn-voltar" type="button" id="btnVoltarPasso">Voltar</button>
+        <button class="btn-avancar" type="button" id="btnAvancarPasso">Continuar</button>
+      </span>
+    </div>
+  </div>`;
+}
+
+function ligarAgendador() {
+  $("campoData").addEventListener("change", (e) => {
+    agendamento.data = e.target.value;
+    agendamento.hora = "";
+    atualizarAgendador();
+  });
+  $("btnVoltarPasso").addEventListener("click", () => {
+    if (agendamento.passo > 1) { agendamento.passo -= 1; atualizarAgendador(); }
+  });
+  $("btnAvancarPasso").addEventListener("click", () => {
+    if (agendamento.passo < 4) { agendamento.passo += 1; atualizarAgendador(); }
+  });
+  $("btnConfirmar").addEventListener("click", confirmarAgendamento);
+}
+
+function escolherServico(id) {
+  if (agendamento.servico !== id) { agendamento.servico = id; agendamento.hora = ""; }
+  agendamento.passo = 2;
+  atualizarAgendador();
+}
+
+/* Pode avançar a partir do passo atual? */
+function passoCompleto(passo) {
+  if (passo === 1) return !!agendamento.servico;
+  if (passo === 2) return !!agendamento.barbeiro;
+  if (passo === 3) return !!agendamento.data && !!agendamento.hora;
+  return false;
+}
+
+function servicoAtual() { return SERVICOS.find((s) => s.id === agendamento.servico) || null; }
+function barbeiroAtual() { return BARBEIROS.find((b) => b.id === agendamento.barbeiro) || null; }
+
+/* Redesenha o agendador conforme o estado atual */
+function atualizarAgendador() {
+  // Indicador de passos
+  document.querySelectorAll("#passosIndicador .passo-bolha").forEach((bolha) => {
+    const n = Number(bolha.dataset.bolha);
+    bolha.classList.toggle("atual", n === agendamento.passo);
+    bolha.classList.toggle("feito", n < agendamento.passo);
+  });
+  // Mostra só o passo atual
+  [1, 2, 3, 4].forEach((n) => {
+    document.getElementById(`passo-${n}`).classList.toggle("visivel", n === agendamento.passo);
+  });
+
+  // Passo 1: serviços
+  $("opServicos").innerHTML = SERVICOS.map((s) => `
+    <button class="opcao${agendamento.servico === s.id ? " sel" : ""}" type="button" data-servico="${s.id}">
+      ${s.nome} · <span class="op-detalhe">${rs(s.preco)} · ${s.duracao} min</span>
+    </button>`).join("");
+  $("opServicos").querySelectorAll("[data-servico]").forEach((btn) => {
+    btn.addEventListener("click", () => escolherServico(btn.dataset.servico));
+  });
+
+  // Passo 2: barbeiros
+  $("opBarbeiros").innerHTML = BARBEIROS.map((b) => `
+    <button class="opcao${agendamento.barbeiro === b.id ? " sel" : ""}" type="button" data-barbeiro="${b.id}">
+      ${b.nome} · <span class="op-detalhe">${b.especialidade}</span>
+    </button>`).join("");
+  $("opBarbeiros").querySelectorAll("[data-barbeiro]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (agendamento.barbeiro !== btn.dataset.barbeiro) {
+        agendamento.barbeiro = btn.dataset.barbeiro;
+        agendamento.hora = ""; // a disponibilidade muda com o barbeiro
+      }
+      agendamento.passo = 3;
+      atualizarAgendador();
+    });
+  });
+
+  // Passo 3: dia e horários
+  const campoData = $("campoData");
+  if (campoData.value !== agendamento.data) campoData.value = agendamento.data;
+  const aviso = $("avisoDia");
+  const grade = $("gradeHorarios");
+  const servico = servicoAtual();
+  if (!agendamento.data) {
+    aviso.textContent = "Escolha um dia para ver os horários livres.";
+    grade.innerHTML = "";
+  } else if (ehDomingo(agendamento.data)) {
+    aviso.textContent = "Domingo a barbearia fica fechada. Escolha outro dia, de segunda a sábado.";
+    grade.innerHTML = "";
+    if (agendamento.hora) agendamento.hora = "";
+  } else if (servico) {
+    const horarios = horariosDoDia(agendamento.data, servico);
+    const livres = horarios.filter((h) => h.livre).length;
+    aviso.textContent = livres > 0
+      ? `${dataLegivel(agendamento.data)} — ${livres} horário(s) livre(s) para ${barbeiroAtual() ? barbeiroAtual().nome : "você"}.`
+      : `${dataLegivel(agendamento.data)} — agenda cheia nesse dia. Tente outro dia.`;
+    grade.innerHTML = horarios.map((h) => `
+      <button class="opcao${agendamento.hora === h.hora ? " sel" : ""}" type="button"
+        data-hora="${h.hora}" ${h.livre ? "" : "disabled"}>${h.hora}</button>`).join("");
+    grade.querySelectorAll("[data-hora]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        agendamento.hora = btn.dataset.hora;
+        atualizarAgendador();
+      });
+    });
+  }
+
+  // Resumo das escolhas + botões de navegação
+  const partes = [];
+  if (servico) partes.push(`<strong>${servico.nome}</strong> (${rs(servico.preco)} · ${servico.duracao} min)`);
+  if (barbeiroAtual()) partes.push(`com <strong>${barbeiroAtual().nome}</strong>`);
+  if (agendamento.data && agendamento.hora) {
+    partes.push(`em <strong>${dataLegivel(agendamento.data)}</strong> às <strong>${agendamento.hora}</strong>`);
+  }
+  $("resumoEscolha").innerHTML = partes.length ? partes.join(" ") : "Escolha um serviço para começar.";
+  $("btnVoltarPasso").style.visibility = agendamento.passo === 1 ? "hidden" : "visible";
+  const avancar = $("btnAvancarPasso");
+  avancar.style.display = agendamento.passo === 4 ? "none" : "inline-block";
+  avancar.disabled = !passoCompleto(agendamento.passo);
+}
+
+/* =====================================================================
+   Confirmação do agendamento
+   ===================================================================== */
+function confirmarAgendamento() {
+  const erro = $("msgErro");
+  const nome = $("campoNome").value.trim();
+  const telefone = $("campoTelefone").value.trim();
+  const servico = servicoAtual();
+  const barbeiro = barbeiroAtual();
+
+  const problemas = [];
+  if (!servico || !barbeiro || !agendamento.data || !agendamento.hora) {
+    problemas.push("Volte e complete o serviço, o barbeiro, o dia e o horário.");
+  }
+  if (nome.length < 2) problemas.push("Informe seu nome.");
+  if (telefone.replace(/\D/g, "").length < 8) problemas.push("Informe um telefone válido com DDD.");
+  // Conferência final: o horário pode ter sido ocupado enquanto preenchia
+  if (servico && barbeiro && agendamento.data && agendamento.hora &&
+      !horarioLivre(agendamento.data, agendamento.hora, servico, barbeiro.id)) {
+    problemas.push("Esse horário acabou de ser ocupado. Volte ao passo 3 e escolha outro.");
+  }
+  if (problemas.length) {
+    erro.textContent = problemas.join(" ");
+    erro.classList.add("visivel");
+    return;
+  }
+  erro.classList.remove("visivel");
+
+  // Gera o número sequencial e salva o agendamento de verdade
+  const numero = proximoNumero();
+  const registro = {
+    numero,
+    servico: servico.id,
+    barbeiro: barbeiro.id,
+    data: agendamento.data,
+    hora: agendamento.hora,
+    nome, telefone,
+    preco: servico.preco,
+    criadoEm: new Date().toISOString()
+  };
+  const lista = lerAgendamentos();
+  lista.push(registro);
+  salvarAgendamentos(lista);
+  localStorage.setItem(CHAVE_PROXIMO, String(numero + 1));
+
+  // Monta a tela de confirmação com o resumo
+  $("confNumero").textContent = `Agendamento nº ${numero}`;
+  $("confMensagem").textContent =
+    `Pronto, ${nome.split(" ")[0]}! Te esperamos na Rua das Palmeiras, 123 — Centro. Chegue 5 minutinhos antes.`;
+  $("confResumo").innerHTML =
+    `<div class="linha"><span>Serviço</span><span>${servico.nome}</span></div>` +
+    `<div class="linha"><span>Barbeiro</span><span>${barbeiro.nome}</span></div>` +
+    `<div class="linha"><span>Dia</span><span>${dataLegivel(agendamento.data)}</span></div>` +
+    `<div class="linha"><span>Horário</span><span>${agendamento.hora} (${servico.duracao} min)</span></div>` +
+    `<div class="linha"><span>Cliente</span><span>${nome}</span></div>` +
+    `<div class="linha total"><span>Total no local</span><span>${rs(servico.preco)}</span></div>`;
+
+  // Reinicia o agendador para o próximo cliente
+  agendamento.servico = null;
+  agendamento.barbeiro = null;
+  agendamento.data = "";
+  agendamento.hora = "";
+  agendamento.passo = 1;
+  $("campoNome").value = "";
+  $("campoTelefone").value = "";
+  atualizarAgendador();
+
+  $("fundoConfirmacao").classList.add("aberto");
+  mostrarToast(`Agendamento nº ${numero} confirmado`);
+}
+
+/* =====================================================================
+   Área do dono: lista de agendamentos salvos, com cancelamento
+   ===================================================================== */
+function abrirAgendamentos() {
+  const lista = lerAgendamentos()
+    .slice()
+    .sort((a, b) => (a.data + a.hora).localeCompare(b.data + b.hora));
+  const el = $("listaAgendamentos");
+  if (!lista.length) {
+    el.innerHTML = `<p class="vazio">Nenhum agendamento por aqui ainda.<br>Quando um cliente marcar, aparece nesta lista.</p>`;
+  } else {
+    const agoraISO = dataISO(new Date());
+    el.innerHTML = lista.map((ag) => {
+      const servico = SERVICOS.find((s) => s.id === ag.servico);
+      const barbeiro = BARBEIROS.find((b) => b.id === ag.barbeiro);
+      const passado = ag.data < agoraISO;
+      return `
+      <div class="ag-linha">
+        <div class="l1"><span>Nº ${ag.numero} — ${servico ? servico.nome : ag.servico}</span><span>${rs(ag.preco)}</span></div>
+        <p class="detalhe">
+          ${dataLegivel(ag.data)} às ${ag.hora} · Barbeiro: ${barbeiro ? barbeiro.nome : ag.barbeiro}<br>
+          Cliente: ${ag.nome} · ${ag.telefone}
+        </p>
+        <div class="l2">
+          <span class="ag-status${passado ? " passado" : ""}">${passado ? "Realizado" : "Marcado"}</span>
+          <button class="btn-cancelar" type="button" data-cancelar="${ag.numero}">Cancelar agendamento</button>
+        </div>
+      </div>`;
+    }).join("");
+    el.querySelectorAll("[data-cancelar]").forEach((btn) => {
+      btn.addEventListener("click", () => cancelarAgendamento(Number(btn.dataset.cancelar)));
+    });
+  }
+  $("fundoAgendamentos").classList.add("aberto");
+}
+
+function cancelarAgendamento(numero) {
+  const lista = lerAgendamentos();
+  const alvo = lista.find((ag) => ag.numero === numero);
+  if (!alvo) return;
+  salvarAgendamentos(lista.filter((ag) => ag.numero !== numero));
+  mostrarToast(`Agendamento nº ${numero} cancelado — horário liberado`);
+  abrirAgendamentos(); // redesenha a lista (e mantém o painel aberto)
+  atualizarAgendador(); // libera o horário na grade, se estiver visível
+}
+
+/* =====================================================================
+   Utilidades e ligações finais
+   ===================================================================== */
+function atualizarChipAberto() {
+  const agora = new Date();
+  const dia = agora.getDay();
+  const minutos = agora.getHours() * 60 + agora.getMinutes();
+  const aberto = dia !== 0 && minutos >= HORA_ABERTURA * 60 && minutos < HORA_FECHAMENTO * 60;
+  const chip = $("chipAberto");
+  chip.innerHTML = aberto ? "● Aberto agora" : "● Fechado no momento";
+  chip.classList.add(aberto ? "aberto" : "fechado");
+}
+
+let timerToast = null;
+function mostrarToast(texto) {
+  const toast = $("toast");
+  toast.textContent = texto;
+  toast.classList.add("visivel");
+  clearTimeout(timerToast);
+  timerToast = setTimeout(() => toast.classList.remove("visivel"), 2400);
+}
+
+$("btnMeusAgendamentos").addEventListener("click", abrirAgendamentos);
+$("btnFecharAgendamentos").addEventListener("click", () => $("fundoAgendamentos").classList.remove("aberto"));
+$("fundoAgendamentos").addEventListener("click", (e) => { if (e.target === e.currentTarget) e.currentTarget.classList.remove("aberto"); });
+$("fundoConfirmacao").addEventListener("click", (e) => { if (e.target === e.currentTarget) e.currentTarget.classList.remove("aberto"); });
+$("btnNovoAgendamento").addEventListener("click", () => {
+  $("fundoConfirmacao").classList.remove("aberto");
+  document.getElementById("secao-agendar").scrollIntoView({ behavior: "smooth" });
+});
+
+/* Marca a seção visível na barra de navegação ao rolar a página */
+const observador = new IntersectionObserver((entradas) => {
+  entradas.forEach((entrada) => {
+    if (entrada.isIntersecting) {
+      document.querySelectorAll(".cat-btn").forEach((b) =>
+        b.classList.toggle("ativo", b.dataset.alvo === entrada.target.id));
+    }
+  });
+}, { rootMargin: "-30% 0px -60% 0px" });
+
+montarPagina();
+document.querySelectorAll(".secao").forEach((s) => observador.observe(s));
+</script>
+</body>
+</html>
